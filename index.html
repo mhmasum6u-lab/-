@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>স্টক এবং সেলস ম্যানেজমেন্ট সিস্টেম</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 12px;
+            color: var(--text-main);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-dark);
+            font-size: 22px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .cloud-status {
+            text-align: center;
+            font-size: 13px;
+            color: var(--success);
+            margin-bottom: 12px;
+            font-weight: 600;
+            background: #ecfdf5;
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #a7f3d0;
+        }
+
+        #loginScreen {
+            max-width: 380px;
+            margin: 60px auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        #loginScreen input { margin-bottom: 15px; }
+
+        #appContainer {
+            display: none;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: space-between;
+            background: #1e1b4b;
+            padding: 6px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            gap: 4px;
+        }
+
+        .tabs button {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 10px 4px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .tabs button.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+        }
+
+        .section {
+            display: none;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .section.active { display: block; }
+
+        h3 {
+            margin-top: 0;
+            color: var(--text-main);
+            font-size: 18px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            font-weight: 700;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            margin-top: 6px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 14px;
+            background: #fdfdfd;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+            background: #fff;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn:hover { background-color: var(--primary-dark); }
+        .btn-danger { background-color: var(--danger); width: auto; padding: 6px 12px; font-size: 12px; border-radius: 6px; color: white; border: none; cursor: pointer; }
+        .btn-warning { background-color: var(--warning); width: auto; padding: 6px 12px; font-size: 12px; border-radius: 6px; color: white; border: none; cursor: pointer; }
+        .btn-info { background-color: #0284c7; }
+
+        .stock-table-container { overflow-x: auto; margin-top: 15px; border-radius: 10px; border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; background: white; white-space: nowrap; }
+        th, td { border-bottom: 1px solid var(--border); padding: 12px; text-align: center; }
+        th { background-color: #f1f5f9; color: var(--text-main); font-weight: 700; }
+
+        .sales-card-container { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 15px; }
+        .sale-card { background: #ffffff; border: 1px solid var(--border); border-left: 5px solid var(--success); border-radius: 12px; padding: 14px; }
+        .sale-card.pending { border-left-color: var(--warning); }
+        
+        .sale-card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: 700; font-size: 14px; color: var(--text-main); margin-bottom: 8px; border-bottom: 1px dashed var(--border); padding-bottom: 6px;
+        }
+        .sale-item-line {
+            display: flex; justify-content: space-between; background: #f8fafc; padding: 6px 10px; margin-top: 4px; border-radius: 6px; border: 1px solid #f1f5f9; font-size: 13px;
+        }
+        .sale-card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 8px; font-size: 13px; }
+        .sale-total { color: var(--danger); font-weight: 700; font-size: 15px; }
+
+        .item-row, .cart-item-row {
+            background: #f8fafc; padding: 14px; margin-bottom: 12px; border-radius: 12px; border: 1px dashed #cbd5e1; position: relative;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #e0f2fe, #f0fdf4); padding: 14px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #bae6fd; font-weight: 700; font-size: 14px; text-align: center; color: #0369a1;
+        }
+
+        .item-total-display { margin-top: 8px; font-size: 13px; color: var(--success); font-weight: 700; }
+        
+        .grand-total-display {
+            margin-top: 14px; font-size: 16px; color: var(--danger); font-weight: 700; text-align: right; background: #fef2f2; padding: 12px; border-radius: 10px; border: 1px solid #fecaca;
+        }
+
+        .suggestions-list {
+            position: absolute; background: white; border: 1px solid var(--border); width: calc(100% - 28px); max-height: 150px; overflow-y: auto; z-index: 100; display: none; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-radius: 0 0 10px 10px;
+        }
+        .suggestions-list div { padding: 10px 12px; cursor: pointer; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
+        .suggestions-list div:hover { background: #f8fafc; color: var(--primary); }
+        .action-btns { display: flex; gap: 6px; justify-content: center; }
+    </style>
+</head>
+<body>
+
+    <!-- লগইন স্ক্রিন -->
+    <div id="loginScreen">
+        <h2>লগইন করুন</h2>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">ফোন নম্বর দিয়ে ক্লাউড থেকে ডাটা লোড করুন</p>
+        <label>আপনার ফোন নম্বর:</label>
+        <input type="tel" id="loginPhone" placeholder="যেমন: 017xxxxxxxx">
+        <button class="btn" onclick="handleLogin()">প্রবেশ ও ক্লাউড সিংক</button>
+    </div>
+
+    <!-- মূল অ্যাপ কন্টেইনার -->
+    <div id="appContainer">
+        <h2>স্টক ও সেলস সিস্টেম</h2>
+        <div class="cloud-status" id="cloudStatus">🟢 অফলাইন মোড সক্রিয়</div>
+        <div style="text-align: center; font-size: 12px; margin-bottom: 14px; color: var(--text-muted);">
+            ইউজার: <b id="displayUserPhone" style="color: var(--primary);"></b> 
+            <span style="cursor: pointer; color: var(--danger); margin-left: 10px; font-weight: 600;" onclick="logoutUser()">[লগআউট]</span>
+        </div>
+
+        <!-- ট্যাব মেনু -->
+        <div class="tabs">
+            <button class="active" onclick="switchTab('purchase')">পারচেজ</button>
+            <button onclick="switchTab('stock')">স্টক</button>
+            <button onclick="switchTab('sales')">সেলস</button>
+            <button onclick="switchTab('backup')">সেটিংস</button>
+        </div>
+
+        <!-- ১. পারচেজ সেকশন -->
+        <div id="purchaseSection" class="section active">
+            <h3>পণ্য ক্রয় (Purchase)</h3>
+            <div id="purchaseItemsContainer">
+                <div class="item-row">
+                    <label>পন্যের নাম:</label>
+                    <input type="text" class="p-name" placeholder="নাম লিখুন (সাজেস্ট করবে)" oninput="showSuggestions(this)">
+                    <div class="suggestions-list"></div>
+                    <label>পরিমাণ:</label>
+                    <input type="number" class="p-qty" placeholder="পরিমাণ">
+                    <label>ক্রয় মুল্য:</label>
+                    <input type="number" class="p-cprice" placeholder="ক্রয় মূল্য">
+                    <label>বিক্রয় মুল্য:</label>
+                    <input type="number" class="p-sprice" placeholder="বিক্রয় মূল্য">
+                    <label>তারিখ:</label>
+                    <input type="date" class="p-date">
+                </div>
+            </div>
+            <button class="btn btn-warning" onclick="addMorePurchaseField()" style="background-color: #d97706; width: auto; padding: 9px 14px; margin-top:5px; font-weight:600;">+ আরেকটি পণ্য যোগ করুন</button>
+            <button class="btn" onclick="savePurchase()">পারচেজ সেভ করুন</button>
+        </div>
+
+        <!-- ২. স্টক সেকশন -->
+        <div id="stockSection" class="section">
+            <h3>স্টক তালিকা</h3>
+            <div id="stockLoginDiv">
+                <label>পাসওয়ার্ড:</label>
+                <input type="password" id="stockPassword" placeholder="পাসওয়ার্ড লিখুন">
+                <button class="btn btn-info" onclick="verifyStockPassword()" style="background-color: #1e1b4b;">স্টক দেখুন</button>
+            </div>
+            <div id="stockContentDiv" style="display: none;">
+                <button class="btn btn-danger" onclick="lockStockSection()" style="margin-bottom: 12px;">লক করুন</button>
+                <div class="summary-box" id="stockSummary">মোট স্টক পরিমাণ: ০ | মোট স্টক মূল্য: ৳০</div>
+                <div class="stock-table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>পন্যের নাম</th>
+                                <th>পরিমাণ</th>
+                                <th>ক্রয় মুল্য</th>
+                                <th>মোট স্টক মুল্য</th>
+                                <th>তারিখ</th>
+                                <th>অ্যাকশন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stockTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ৩. সেলস সেকশন -->
+        <div id="salesSection" class="section">
+            <h3>সেলস (পেন্ডিং ও এডিট)</h3>
+            <label>কাস্টমার নাম:</label>
+            <input type="text" id="sCustomer" placeholder="গ্রাহকের নাম">
+            <label>তারিখ:</label>
+            <input type="date" id="sDate">
+
+            <h4 style="margin: 18px 0 8px 0; color: var(--text-main); font-size: 15px;">পণ্য তালিকা</h4>
+            <div id="cartItemsContainer">
+                <div class="cart-item-row">
+                    <label>পন্যের নাম:</label>
+                    <input type="text" class="s-name" placeholder="নাম লিখুন (সাজেস্ট করবে)" oninput="showSalesSuggestions(this)">
+                    <div class="suggestions-list"></div>
+                    <label>পরিমান:</label>
+                    <input type="number" class="s-qty" placeholder="পরিমাণ" oninput="calculateRowTotal(this)">
+                    <label>বিক্রয় মুল্য (প্রতি একক):</label>
+                    <input type="number" class="s-price" placeholder="বিক্রয় মূল্য" oninput="calculateRowTotal(this)">
+                    <div class="item-total-display">এই পণ্যের মোট: ৳০</div>
+                </div>
+            </div>
+            <button class="btn btn-warning" onclick="addMoreCartField()" style="background-color: #d97706; width: auto; padding: 9px 14px; margin-top:5px; font-weight:600;">+ আরেকটি পণ্য কার্টে যোগ করুন</button>
+            <div class="grand-total-display" id="grandTotalDisplay">সর্বমোট বিল: ৳০</div>
+            <button class="btn" id="saveSaleBtn" onclick="saveSale()" style="margin-top: 16px;">পেন্ডিং সেলস সেভ করুন</button>
+
+            <h3 style="margin-top: 25px;">সেলস বিবরণী তালিকা</h3>
+            <div class="sales-card-container" id="salesContainer"></div>
+        </div>
+
+        <!-- ৪. ব্যাকআপ ও ম্যানেজার রিপোর্ট সেকশন -->
+        <div id="backupSection" class="section">
+            <h3>ডাটা ব্যাকআপ ও ক্লাউড সিংক</h3>
+            <p style="font-size: 13px; color: var(--text-muted);">নম্বর দিয়ে ক্লাউডে ব্যাকআপ নিরাপদ রাখুন যাতে ফোন হারালেও ডাটা ফিরে পান।</p>
+            <button class="btn btn-warning" onclick="trySyncWithCloud()" style="background-color: #d97706; font-weight: 600;">🔄 অনলাইন ক্লাউডে সিংক করুন</button>
+            <button class="btn btn-info" onclick="downloadBackup()" style="margin-top: 10px;">📥 ব্যাকআপ ফাইল ডাউনলোড করুন</button>
+
+            <hr style="margin: 25px 0; border: 0; border-top: 2px solid var(--border);">
+
+            <h3>🔒 ম্যানেজার রিপোর্ট (লাভ হিসাব)</h3>
+            <div id="managerLoginDiv">
+                <label>পাসওয়ার্ড:</label>
+                <input type="password" id="managerPassword" placeholder="পাসওয়ার্ড লিখুন">
+                <button class="btn btn-info" onclick="verifyManagerPassword()" style="background-color: #1e1b4b;">রিপোর্ট দেখুন</button>
+            </div>
+            <div id="managerReportContent" style="display: none; margin-top: 15px;">
+                <button class="btn btn-danger" onclick="lockManagerReport()" style="margin-bottom: 12px;">লক করুন</button>
+                <div id="managerReportContainer" class="sales-card-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SYSTEM_PASS = "1020";
+        const JSONBIN_BIN_ID = "6a67a239f5f4ae29c919c1";
+        const JSONBIN_API_KEY = "$2a$10$9H2L8iQkDbM/WScT.HiH..FyW6SatVirq2iFyNQ01du3.z.vkbUyC";
+
+        let currentUserPhone = "";
+        let stockData = [];
+        let salesData = [];
+        let editingSaleIndex = null;
+
+        window.onload = function() {
+            const savedPhone = localStorage.getItem('user_phone');
+            if (savedPhone) {
+                currentUserPhone = savedPhone;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'block';
+                document.getElementById('displayUserPhone').innerText = currentUserPhone;
+                setTodayDate();
+                loadDataFromLocal();
+                fetchDataFromCloudOnLogin();
+            }
+        };
+
+        async function handleLogin() {
+            const phoneInput = document.getElementById('loginPhone').value.trim();
+            if (phoneInput.length < 10) {
+                alert("দয়া করে সঠিক ফোন নম্বর দিন!");
+                return;
+            }
+            currentUserPhone = phoneInput;
+            localStorage.setItem('user_phone', currentUserPhone);
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            document.getElementById('displayUserPhone').innerText = currentUserPhone;
+            setTodayDate();
+            
+            loadDataFromLocal();
+            await fetchDataFromCloudOnLogin();
+        }
+
+        function logoutUser() {
+            if(confirm("আপনি কি লগআউট করতে চান?")) {
+                localStorage.removeItem('user_phone');
+                location.reload();
+            }
+        }
+
+        function getTodayDateString() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function setTodayDate() {
+            const todayStr = getTodayDateString();
+            document.querySelectorAll('.p-date').forEach(input => {
+                if(!input.value) input.value = todayStr;
+            });
+            const sDateInput = document.getElementById('sDate');
+            if(sDateInput && !sDateInput.value) sDateInput.value = todayStr;
+        }
+
+        function loadDataFromLocal() {
+            try {
+                const localStock = localStorage.getItem(`stock_${currentUserPhone}`);
+                const localSales = localStorage.getItem(`sales_${currentUserPhone}`);
+
+                stockData = localStock ? JSON.parse(localStock) : [];
+                salesData = localSales ? JSON.parse(localSales) : [];
+
+                document.getElementById('cloudStatus').innerText = "✅ অফলাইন ডাটা সফলভাবে লোড হয়েছে";
+                document.getElementById('cloudStatus').style.color = "#10b981";
+
+                updateStockTable();
+                updateSalesTable();
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function saveDataToLocal() {
+            try {
+                localStorage.setItem(`stock_${currentUserPhone}`, JSON.stringify(stockData));
+                localStorage.setItem(`sales_${currentUserPhone}`, JSON.stringify(salesData));
+                document.getElementById('cloudStatus').innerText = "💾 লোকালি সেভ হয়েছে";
+                document.getElementById('cloudStatus').style.color = "#10b981";
+            } catch (e) {
+                alert("সেভ করতে সমস্যা হয়েছে!");
+            }
+        }
+
+        async function fetchDataFromCloudOnLogin() {
+            const statusEl = document.getElementById('cloudStatus');
+            statusEl.innerText = "🔄 ক্লাউড থেকে ডাটা চেক করা হচ্ছে...";
+            statusEl.style.color = "#f59e0b";
+
+            try {
+                let response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+                    method: 'GET',
+                    headers: { 'X-Master-Key': JSONBIN_API_KEY }
+                });
+
+                if (!response.ok) throw new Error("Fetch failed");
+
+                let result = await response.json();
+                let allUsersData = (result && result.record) ? result.record : {};
+
+                if (allUsersData[currentUserPhone]) {
+                    if (allUsersData[currentUserPhone].stockData) {
+                        stockData = allUsersData[currentUserPhone].stockData;
+                        localStorage.setItem(`stock_${currentUserPhone}`, JSON.stringify(stockData));
+                    }
+                    if (allUsersData[currentUserPhone].salesData) {
+                        salesData = allUsersData[currentUserPhone].salesData;
+                        localStorage.setItem(`sales_${currentUserPhone}`, JSON.stringify(salesData));
+                    }
+                    statusEl.innerText = "✅ ক্লাউড থেকে ডাটা সফলভাবে পুনরুদ্ধার হয়েছে!";
+                    statusEl.style.color = "#10b981";
+                } else {
+                    statusEl.innerText = "🟢 নতুন ইউজার: লোকাল মোড সক্রিয়";
+                    statusEl.style.color = "#10b981";
+                }
+
+                updateStockTable();
+                updateSalesTable();
+            } catch (error) {
+                statusEl.innerText = "⚠️ অফলাইন মোড (ইন্টারনেট বা নেটওয়ার্ক সমস্যা)";
+                statusEl.style.color = "#ef4444";
+            }
+        }
+
+        async function trySyncWithCloud() {
+            const statusEl = document.getElementById('cloudStatus');
+            statusEl.innerText = "🔄 ক্লাউডে সিংক হচ্ছে...";
+            statusEl.style.color = "#f59e0b";
+
+            try {
+                let response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+                    method: 'GET',
+                    headers: { 'X-Master-Key': JSONBIN_API_KEY }
+                });
+
+                let allUsersData = {};
+                if (response.ok) {
+                    let result = await response.json();
+                    allUsersData = (result && result.record) ? result.record : {};
+                }
+
+                if(!allUsersData[currentUserPhone]) {
+                    allUsersData[currentUserPhone] = {};
+                }
+                allUsersData[currentUserPhone].stockData = stockData;
+                allUsersData[currentUserPhone].salesData = salesData;
+
+                let putResponse = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': JSONBIN_API_KEY
+                    },
+                    body: JSON.stringify(allUsersData)
+                });
+
+                if(putResponse.ok) {
+                    statusEl.innerText = "✅ ক্লাউডে সফলভাবে সিংক হয়েছে!";
+                    statusEl.style.color = "#10b981";
+                    alert("আপনার ফোন নম্বরের বিপরীতে ক্লাউডে সফলভাবে ডাটা সেভ হয়েছে! ফোন হারালেও এই নম্বর দিয়ে আবার সব ডাটা ফিরিয়ে আনতে পারবেন।");
+                } else {
+                    throw new Error("PUT failed");
+                }
+            } catch (error) {
+                statusEl.innerText = "⚠️ ক্লাউড সিংক ব্যর্থ";
+                statusEl.style.color = "#ef4444";
+                alert("ইন্টারনেট কানেকশন চেক করুন অথবা কিছুক্ষণ পর আবার চেষ্টা করুন।");
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+            
+            if(tabName === 'purchase') {
+                document.getElementById('purchaseSection').classList.add('active');
+                event.target.classList.add('active');
+            } else if(tabName === 'stock') {
+                document.getElementById('stockSection').classList.add('active');
+                event.target.classList.add('active');
+                updateStockTable();
+            } else if(tabName === 'sales') {
+                document.getElementById('salesSection').classList.add('active');
+                event.target.classList.add('active');
+                setTodayDate();
+                updateSalesTable();
+                calculateGrandTotal();
+            } else if(tabName === 'backup') {
+                document.getElementById('backupSection').classList.add('active');
+                event.target.classList.add('active');
+            }
+        }
+
+        function showSuggestions(inputField) {
+            const row = inputField.closest('.item-row');
+            const listDiv = row.querySelector('.suggestions-list');
+            const query = inputField.value.trim().toLowerCase();
+
+            listDiv.innerHTML = '';
+            if (query === '') {
+                listDiv.style.display = 'none';
+                return;
+            }
+
+            const filtered = stockData.filter(item => item.name.toLowerCase().includes(query));
+            if (filtered.length > 0) {
+                listDiv.style.display = 'block';
+                filtered.forEach(item => {
+                    const div = document.createElement('div');
+                    div.innerHTML = `<b>${item.name}</b> (স্টক: ${item.qty})`;
+                    div.onclick = function() {
+                        inputField.value = item.name;
+                        row.querySelector('.p-cprice').value = item.cprice;
+                        row.querySelector('.p-sprice').value = item.sprice;
+                        listDiv.style.display = 'none';
+                    };
+                    listDiv.appendChild(div);
+                });
+            } else {
+                listDiv.style.display = 'none';
+            }
+        }
+
+        function showSalesSuggestions(inputField) {
+            const row = inputField.closest('.cart-item-row');
+            const listDiv = row.querySelector('.suggestions-list');
+            const query = inputField.value.trim().toLowerCase();
+
+            listDiv.innerHTML = '';
+            if (query === '') {
+                listDiv.style.display = 'none';
+                return;
+            }
+
+            const filtered = stockData.filter(item => item.name.toLowerCase().includes(query));
+            if (filtered.length > 0) {
+                listDiv.style.display = 'block';
+                filtered.forEach(item => {
+                    const div = document.createElement('div');
+                    div.innerHTML = `<b>${item.name}</b> (স্টক: ${item.qty}) - দাম: ৳${item.sprice}`;
+                    div.onclick = function() {
+                        inputField.value = item.name;
+                        row.querySelector('.s-price').value = item.sprice;
+                        listDiv.style.display = 'none';
+                        calculateRowTotal(inputField);
+                    };
+                    listDiv.appendChild(div);
+                });
+            } else {
+                listDiv.style.display = 'none';
+            }
+        }
+
+        function addMorePurchaseField() {
+            const container = document.getElementById('purchaseItemsContainer');
+            const div = document.createElement('div');
+            div.className = 'item-row';
+            div.innerHTML = `
+                <label>পন্যের নাম:</label>
+                <input type="text" class="p-name" placeholder="নাম লিখুন" oninput="showSuggestions(this)">
+                <div class="suggestions-list"></div>
+                <label>পরিমাণ:</label>
+                <input type="number" class="p-qty" placeholder="পরিমাণ">
+                <label>ক্রয় মুল্য:</label>
+                <input type="number" class="p-cprice" placeholder="ক্রয় মূল্য">
+                <label>বিক্রয় মুল্য:</label>
+                <input type="number" class="p-sprice" placeholder="বিক্রয় মূল্য">
+                <label>তারিখ:</label>
+                <input type="date" class="p-date" value="${getTodayDateString()}">
+                <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()" style="margin-top:10px;">সারি বাদ দিন</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function savePurchase() {
+            const rows = document.querySelectorAll('.item-row');
+            let successCount = 0;
+
+            rows.forEach(row => {
+                const name = row.querySelector('.p-name').value.trim();
+                const qty = parseInt(row.querySelector('.p-qty').value);
+                const cprice = parseFloat(row.querySelector('.p-cprice').value);
+                const sprice = parseFloat(row.querySelector('.p-sprice').value);
+                const date = row.querySelector('.p-date').value;
+
+                if(name && !isNaN(qty) && !isNaN(cprice) && !isNaN(sprice) && date) {
+                    let existing = stockData.find(item => item.name.toLowerCase() === name.toLowerCase());
+                    if(existing) {
+                        existing.qty += qty;
+                        existing.cprice = cprice;
+                        existing.sprice = sprice;
+                        existing.date = date;
+                    } else {
+                        stockData.push({ name, qty, cprice, sprice, date });
+                    }
+                    successCount++;
+                }
+            });
+
+            if(successCount > 0) {
+                saveDataToLocal();
+                alert("সফলভাবে পারচেজ এবং স্টক আপডেট হয়েছে!");
+                document.getElementById('purchaseItemsContainer').innerHTML = `
+                    <div class="item-row">
+                        <label>পন্যের নাম:</label>
+                        <input type="text" class="p-name" placeholder="নাম লিখুন" oninput="showSuggestions(this)">
+                        <div class="suggestions-list"></div>
+                        <label>পরিমাণ:</label>
+                        <input type="number" class="p-qty" placeholder="পরিমাণ">
+                        <label>ক্রয় মুল্য:</label>
+                        <input type="number" class="p-cprice" placeholder="ক্রয় মূল্য">
+                        <label>বিক্রয় মুল্য:</label>
+                        <input type="number" class="p-sprice" placeholder="বিক্রয় মূল্য">
+                        <label>তারিখ:</label>
+                        <input type="date" class="p-date" value="${getTodayDateString()}">
+                    </div>`;
+            } else {
+                alert("দয়া করে সঠিক তথ্য দিয়ে ফর্ম পূরণ করুন।");
+            }
+        }
+
+        function verifyStockPassword() {
+            if(document.getElementById('stockPassword').value === SYSTEM_PASS) {
+                document.getElementById('stockLoginDiv').style.display = 'none';
+                document.getElementById('stockContentDiv').style.display = 'block';
+                document.getElementById('stockPassword').value = '';
+                updateStockTable();
+            } else {
+                alert("ভুল পাসওয়ার্ড!");
+            }
+        }
+
+        function lockStockSection() {
+            document.getElementById('stockLoginDiv').style.display = 'block';
+            document.getElementById('stockContentDiv').style.display = 'none';
+        }
+
+        function updateStockTable() {
+            const tbody = document.getElementById('stockTableBody');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            
+            let totalQtySum = 0, totalPriceSum = 0;
+
+            if(stockData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="color:#888; padding:15px;">কোনো স্টক রেকর্ড নেই।</td></tr>`;
+                document.getElementById('stockSummary').innerText = `মোট স্টক পরিমাণ: ০ | মোট স্টক মূল্য: ৳০`;
+                return;
+            }
+
+            stockData.forEach((item, index) => {
+                let totalStockPrice = item.qty * item.cprice;
+                totalQtySum += item.qty;
+                totalPriceSum += totalStockPrice;
+
+                tbody.innerHTML += `<tr>
+                    <td><b>${item.name}</b></td>
+                    <td>${item.qty}</td>
+                    <td>৳${item.cprice}</td>
+                    <td>৳${totalStockPrice}</td>
+                    <td>${item.date}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-warning" onclick="editStockItem(${index})">এডিট</button>
+                            <button class="btn-danger" onclick="deleteStockItem(${index})">ডিলিট</button>
+                        </div>
+                    </td>
+                </tr>`;
+            });
+
+            document.getElementById('stockSummary').innerText = `মোট স্টক পরিমাণ: ${totalQtySum} | মোট স্টক মূল্য: ৳${totalPriceSum}`;
+        }
+
+        function deleteStockItem(index) {
+            if(confirm("মুছে ফেলতে চান?")) {
+                stockData.splice(index, 1);
+                saveDataToLocal();
+                updateStockTable();
+            }
+        }
+
+        function editStockItem(index) {
+            let item = stockData[index];
+            let newName = prompt("নতুন নাম:", item.name);
+            if(newName === null) return;
+            let newQty = prompt("পরিমাণ:", item.qty);
+            if(newQty === null) return;
+            let newCprice = prompt("ক্রয়মূল্য:", item.cprice);
+            if(newCprice === null) return;
+            let newSprice = prompt("বিক্রয়মূল্য:", item.sprice);
+            if(newSprice === null) return;
+
+            if(newName.trim() && !isNaN(newQty)) {
+                stockData[index] = { name: newName.trim(), qty: parseInt(newQty), cprice: parseFloat(newCprice), sprice: parseFloat(newSprice), date: item.date };
+                saveDataToLocal();
+                updateStockTable();
+            }
+        }
+
+        function addMoreCartField() {
+            const container = document.getElementById('cartItemsContainer');
+            const div = document.createElement('div');
+            div.className = 'cart-item-row';
+            div.innerHTML = `
+                <label>পন্যের নাম:</label>
+                <input type="text" class="s-name" placeholder="নাম লিখুন (সাজেস্ট করবে)" oninput="showSalesSuggestions(this)">
+                <div class="suggestions-list"></div>
+                <label>পরিমান:</label>
+                <input type="number" class="s-qty" placeholder="পরিমাণ" oninput="calculateRowTotal(this)">
+                <label>বিক্রয় মুল্য:</label>
+                <input type="number" class="s-price" placeholder="বিক্রয় মূল্য" oninput="calculateRowTotal(this)">
+                <div class="item-total-display">এই পণ্যের মোট: ৳০</div>
+                <button type="button" class="btn btn-danger" onclick="this.parentElement.remove(); calculateGrandTotal();" style="margin-top:10px;">বাদ দিন</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function calculateRowTotal(element) {
+            const row = element.closest('.cart-item-row');
+            const qty = parseFloat(row.querySelector('.s-qty').value) || 0;
+            const price = parseFloat(row.querySelector('.s-price').value) || 0;
+            row.querySelector('.item-total-display').innerText = `এই পণ্যের মোট: ৳${qty * price}`;
+            calculateGrandTotal();
+        }
+
+        function calculateGrandTotal() {
+            let grandTotal = 0;
+            document.querySelectorAll('.cart-item-row').forEach(row => {
+                const qty = parseFloat(row.querySelector('.s-qty').value) || 0;
+                const price = parseFloat(row.querySelector('.s-price').value) || 0;
+                grandTotal += (qty * price);
+            });
+            document.getElementById('grandTotalDisplay').innerText = `সর্বমোট বিল: ৳${grandTotal}`;
+        }
+
+        function saveSale() {
+            const customer = document.getElementById('sCustomer').value.trim();
+            const date = document.getElementById('sDate').value;
+            const cartRows = document.querySelectorAll('.cart-item-row');
+
+            if(!customer || !date) {
+                alert("কাস্টমার নাম ও তারিখ দিন!");
+                return;
+            }
+
+            let itemsList = [], totalBill = 0, isValid = true;
+
+            cartRows.forEach(row => {
+                const nameInput = row.querySelector('.s-name').value.trim();
+                const qty = parseInt(row.querySelector('.s-qty').value);
+                const price = parseFloat(row.querySelector('.s-price').value);
+
+                let stockItem = stockData.find(item => item.name.toLowerCase() === nameInput.toLowerCase());
+
+                if(!stockItem || isNaN(qty) || isNaN(price) || qty <= 0) {
+                    isValid = false;
+                } else {
+                    let itemTotal = qty * price;
+                    totalBill += itemTotal;
+                    itemsList.push({ productName: stockItem.name, qty, cprice: stockItem.cprice, price, total: itemTotal, costTotal: qty * stockItem.cprice });
+                }
+            });
+
+            if(!isValid || itemsList.length === 0) {
+                alert("সঠিক পন্যের নাম এবং পরিমাণ দিন!");
+                return;
+            }
+
+            if(editingSaleIndex !== null) {
+                salesData[editingSaleIndex] = { customer, date, items: itemsList, totalBill, status: 'পেন্ডিং' };
+                editingSaleIndex = null;
+                document.getElementById('saveSaleBtn').innerText = "পেন্ডিং সেলস সেভ করুন";
+            } else {
+                salesData.push({ customer, date, items: itemsList, totalBill, status: 'পেন্ডিং' });
+            }
+
+            saveDataToLocal();
+            clearSaleForm();
+            updateSalesTable();
+            alert("সংরক্ষিত হয়েছে!");
+        }
+
+        function clearSaleForm() {
+            document.getElementById('sCustomer').value = '';
+            setTodayDate();
+            document.getElementById('cartItemsContainer').innerHTML = `
+                <div class="cart-item-row">
+                    <label>পন্যের নাম:</label>
+                    <input type="text" class="s-name" placeholder="নাম লিখুন (সাজেস্ট করবে)" oninput="showSalesSuggestions(this)">
+                    <div class="suggestions-list"></div>
+                    <label>পরিমান:</label>
+                    <input type="number" class="s-qty" placeholder="পরিমাণ" oninput="calculateRowTotal(this)">
+                    <label>বিক্রয় মুল্য:</label>
+                    <input type="number" class="s-price" placeholder="বিক্রয় মূল্য" oninput="calculateRowTotal(this)">
+                    <div class="item-total-display">এই পণ্যের মোট: ৳০</div>
+                </div>`;
+            calculateGrandTotal();
+        }
+
+        function updateSalesTable() {
+            const container = document.getElementById('salesContainer');
+            if(!container) return;
+            container.innerHTML = '';
+            
+            if(salesData.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:#888; font-size:13px;">কোনো সেলস রেকর্ড নেই।</p>`;
+                return;
+            }
+
+            salesData.forEach((sale, index) => {
+                let itemsHtml = sale.items.map(i => `
+                    <div class="sale-item-line">
+                        <span>📦 <b>${i.productName}</b> (${i.qty} টি)</span>
+                        <span>৳${i.price} × ${i.qty} = <b>৳${i.total}</b></span>
+                    </div>
+                `).join('');
+                
+                let isPending = sale.status === 'পেন্ডিং';
+                container.innerHTML += `
+                    <div class="sale-card ${isPending ? 'pending' : ''}">
+                        <div class="sale-card-header">
+                            <span>👤 ${sale.customer}</span>
+                            <span style="font-size: 12px; color: var(--text-muted);">📅 ${sale.date}</span>
+                        </div>
+                        <div class="sale-card-body">${itemsHtml}</div>
+                        <div class="sale-card-footer">
+                            <div>স্ট্যাটাস: <b style="color:${isPending ? '#f59e0b' : '#10b981'};">${sale.status}</b></div>
+                            <div class="sale-total">সর্বমোট বিল: ৳${sale.totalBill}</div>
+                        </div>
+                        <div style="margin-top: 10px; display: flex; justify-content: flex-end; gap: 6px;">
+                            ${isPending ? `<button class="btn-warning" onclick="editSale(${index})">এডিট</button><button class="btn" style="background:#10b981; width:auto; padding:6px 12px; margin-top:0;" onclick="confirmSale(${index})">নিশ্চিত</button>` : ''}
+                            <button class="btn-danger" onclick="deleteSale(${index})">ডিলিট</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function verifyManagerPassword() {
+            if(document.getElementById('managerPassword').value === SYSTEM_PASS) {
+                document.getElementById('managerLoginDiv').style.display = 'none';
+                document.getElementById('managerReportContent').style.display = 'block';
+                document.getElementById('managerPassword').value = '';
+                updateManagerReport();
+            } else {
+                alert("ভুল পাসওয়ার্ড!");
+            }
+        }
+
+        function lockManagerReport() {
+            document.getElementById('managerLoginDiv').style.display = 'block';
+            document.getElementById('managerReportContent').style.display = 'none';
+        }
+
+        function updateManagerReport() {
+            const container = document.getElementById('managerReportContainer');
+            if(!container) return;
+            container.innerHTML = '';
+
+            salesData.forEach((sale) => {
+                let itemsHtml = sale.items.map(i => `
+                    <div class="sale-item-line" style="flex-direction: column; background:#f8fafc;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>📦 <b>${i.productName}</b> (${i.qty} টি)</span>
+                            <span>বিক্রয়: <b>৳${i.total}</b></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                            <span>(ক্রয়মূল্য: ৳${i.cprice} × ${i.qty} = ৳${i.costTotal})</span>
+                            <span style="color: var(--success); font-weight: 700;">লাভ: ৳${i.total - i.costTotal}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                let totalCost = sale.items.reduce((sum, i) => sum + i.costTotal, 0);
+                let totalProfit = sale.totalBill - totalCost;
+
+                container.innerHTML += `
+                    <div class="sale-card">
+                        <div class="sale-card-header">
+                            <span>👤 ${sale.customer}</span>
+                            <span style="font-size: 12px; color: var(--text-muted);">📅 ${sale.date}</span>
+                        </div>
+                        <div class="sale-card-body">${itemsHtml}</div>
+                        <div style="font-size: 12px; margin-top: 6px; padding-top: 6px; border-top: 1px dotted var(--border); display: flex; justify-content: space-between;">
+                            <span>মোট ক্রয়মূল্য: <b>৳${totalCost}</b></span>
+                            <span style="color: var(--success); font-weight: 700;">মোট লাভ: ৳${totalProfit}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function deleteSale(index) {
+            if(confirm("মুছে ফেলতে চান?")) {
+                salesData.splice(index, 1);
+                saveDataToLocal();
+                updateSalesTable();
+            }
+        }
+
+        function editSale(index) {
+            let sale = salesData[index];
+            document.getElementById('sCustomer').value = sale.customer;
+            document.getElementById('sDate').value = sale.date;
+
+            const container = document.getElementById('cartItemsContainer');
+            container.innerHTML = '';
+
+            sale.items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'cart-item-row';
+                div.innerHTML = `
+                    <label>পন্যের নাম:</label>
+                    <input type="text" class="s-name" value="${item.productName}" placeholder="নাম লিখুন" oninput="showSalesSuggestions(this)">
+                    <div class="suggestions-list"></div>
+                    <label>পরিমান:</label>
+                    <input type="number" class="s-qty" value="${item.qty}" placeholder="পরিমাণ" oninput="calculateRowTotal(this)">
+                    <label>বিক্রয় মুল্য:</label>
+                    <input type="number" class="s-price" value="${item.price}" placeholder="বিক্রয় মূল্য" oninput="calculateRowTotal(this)">
+                    <div class="item-total-display">এই পণ্যের মোট: ৳${item.qty * item.price}</div>
+                    <button type="button" class="btn btn-danger" onclick="this.parentElement.remove(); calculateGrandTotal();" style="margin-top:10px;">বাদ দিন</button>
+                `;
+                container.appendChild(div);
+            });
+
+            editingSaleIndex = index;
+            document.getElementById('saveSaleBtn').innerText = "এডিট আপডেট করুন";
+            calculateGrandTotal();
+            switchTab('sales');
+        }
+
+        function confirmSale(index) {
+            let sale = salesData[index];
+            for(let item of sale.items) {
+                let stockItem = stockData.find(s => s.name.toLowerCase() === item.productName.toLowerCase());
+                if(!stockItem || stockItem.qty < item.qty) {
+                    alert(`"${item.productName}" পণ্যের পর্যাপ্ত স্টক নেই!`);
+                    return;
+                }
+            }
+            sale.items.forEach(item => {
+                let stockItem = stockData.find(s => s.name.toLowerCase() === item.productName.toLowerCase());
+                if(stockItem) stockItem.qty -= item.qty;
+            });
+            sale.status = 'বিক্রিত';
+            saveDataToLocal();
+            updateSalesTable();
+            alert("বিক্রি সম্পন্ন হয়েছে!");
+        }
+
+        function downloadBackup() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ stockData, salesData }));
+            const a = document.createElement('a');
+            a.href = dataStr;
+            a.download = `backup_${currentUserPhone}.json`;
+            a.click();
+            a.remove();
+        }
+    </script>
+</body>
+</html>
